@@ -52,6 +52,7 @@ outputs:
             - pkgconf
             # .pc files the pkg-config modules it requires name
             - zlib
+            - glib
         script:
           - pkg-config --cflags --libs atkmm-${{ abi_version }}
           - pkg-config --exact-version ${{ version }} atkmm-${{ abi_version }}
@@ -66,6 +67,7 @@ outputs:
           run:
             - pkgconf
             - zlib
+            - glib
         script:
           - pkg-config --exact-version ${{ version }} atkmm-${{ abi_version }}
 
