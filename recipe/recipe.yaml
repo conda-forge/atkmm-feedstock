@@ -1,0 +1,85 @@
+context:
+  version: "2.28.5"
+  abi_version: "1.6"
+
+recipe:
+  name: atkmm
+  version: ${{ version }}
+
+source:
+  url: https://download.gnome.org/sources/atkmm/${{ (version | split("."))[:2] | join(".") }}/atkmm-${{ version }}.tar.xz
+  sha256: ae449192a582a2582a95e0602b15d792bbd639e836339b81ef916aa87540ac5c
+
+build:
+  number: 0
+
+outputs:
+  - package:
+      name: atkmm-${{ abi_version }}
+    build:
+      script:
+        file: build
+    requirements:
+      build:
+        - ${{ compiler('cxx') }}
+        - ${{ stdlib('c') }}
+        - pkgconf
+        - meson
+        - ninja
+      host:
+        - atk
+        - glibmm-2.4
+        - sigcpp-2.0
+        - glib
+      run_exports:
+        - ${{ pin_subpackage("atkmm-" ~ abi_version, lower_bound="x.x.x", upper_bound="x") }}
+      run_constraints:
+        - atkmm ==${{ version }}
+    tests:
+      - package_contents:
+          lib:
+            - if: unix
+              then:
+                - atkmm-${{ abi_version }}
+          include:
+            - atkmm-1.6/atkmm.h
+          files:
+            - if: win
+              then:
+                - Library/bin/atkmm-vc14*-${{ abi_version }}-1.dll
+      - requirements:
+          run:
+            - pkgconf
+            # .pc files the pkg-config modules it requires name
+            - zlib
+            - glib
+        script:
+          - pkg-config --cflags --libs atkmm-${{ abi_version }}
+          - pkg-config --exact-version ${{ version }} atkmm-${{ abi_version }}
+
+  - package:
+      name: atkmm
+    requirements:
+      run:
+        - ${{ pin_subpackage("atkmm-" ~ abi_version, exact=True) }}
+    tests:
+      - requirements:
+          run:
+            - pkgconf
+            - zlib
+            - glib
+        script:
+          - pkg-config --exact-version ${{ version }} atkmm-${{ abi_version }}
+
+about:
+  homepage: https://www.gtkmm.org
+  license: LGPL-2.1-or-later
+  license_file: COPYING
+  summary: C++ bindings for atk
+  repository: https://gitlab.gnome.org/GNOME/atkmm
+
+extra:
+  recipe-maintainers:
+    - isuruf
+    - tschoonj
+    - wolfv
